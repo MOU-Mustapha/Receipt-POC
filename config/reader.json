@@ -1,25 +1,7 @@
 {
   "NationalId": {
-    "_assumption": "Every value in this section is a placeholder. The official format, check rule and labels are not published yet.",
+    "_assumption": "Every value in this section is a placeholder. The official format and check rule are not published yet.",
     "Pattern": "^\\d{16}$",
-    "Labels": [
-      "الرقم القومي العقاري",
-      "الرقم العقاري",
-      "national real estate number"
-    ],
-    "ExcludedLabels": [
-      "رقم الحساب",
-      "رقم العداد",
-      "رقم الاشتراك",
-      "كود السداد",
-      "رقم السداد",
-      "رقم الفاتوره",
-      "رقم المشترك",
-      "account",
-      "meter",
-      "subscriber",
-      "payment"
-    ],
     "QrKeys": [ "nid", "national_id", "real_estate_id", "realestateid", "property_id" ],
     "CheckRule": "None",
     "ValidateQrFormat": false,
@@ -27,15 +9,12 @@
     "MinCandidateDigits": 8
   },
   "Receipt": {
-    "OcrEnabled": false,
     "TimeLimitSeconds": 20,
     "MaxPdfPages": 2,
     "MaxPixels": 40000000,
     "MaxSizeBytes": 5242880,
     "Extensions": [ ".pdf", ".jpg", ".jpeg", ".png" ],
     "RenderDpi": 300,
-    "MaxLongSidePx": 3600,
-    "TessdataPath": "tessdata",
-    "OcrLanguages": "ara+eng"
+    "MaxLongSidePx": 3600
   }
 }

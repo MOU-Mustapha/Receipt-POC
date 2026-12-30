@@ -39,12 +39,12 @@ public sealed class FlowTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     private readonly HttpClient _http = factory.CreateClient();
     private static readonly string Root = RepoRoot.Find();
-    private static readonly string Gen = Path.Combine(Root, "samples", "generated");
+    private static readonly string Files = Path.Combine(Root, "tests", "ReceiptPoc.Api.Tests", "files");
 
     // samples: the QR holds the number (fast); nothing at all (QR-less, number-less: OCR runs and finds nothing)
-    private static readonly string WithNumber = Path.Combine(Gen, "case-01", "qr-bare-clean.png");
-    private static readonly string WithNumber2 = Path.Combine(Gen, "case-01", "qr-json-clean.png");
-    private static readonly string NoNumber = Path.Combine(Gen, "case-07", "empty-1-clean.png");
+    private static readonly string WithNumber = Path.Combine(Files, "qr-bare-clean.png");
+    private static readonly string WithNumber2 = Path.Combine(Files, "qr-json-clean.png");
+    private static readonly string NoNumber = Path.Combine(Files, "empty-1-clean.png");
 
     private static string ExpectedNumber(string sample) =>
         JsonDocument.Parse(File.ReadAllText(sample + ".expected.json")).RootElement.GetProperty("expected").GetProperty("nationalId").GetString()!;
@@ -120,7 +120,7 @@ public sealed class FlowTests(ApiFactory factory) : IClassFixture<ApiFactory>
     public async Task Refused_files_are_refused_before_reading()
     {
         var id = await NewAsset();
-        var r = await UploadRaw(id, Path.Combine(Gen, "case-15", "text-as.png"));
+        var r = await UploadRaw(id, Path.Combine(Files, "text-as.png"));
         var j = await Json(r, HttpStatusCode.UnprocessableEntity);
         Assert.Equal("UnsupportedType", j.GetProperty("refusal").GetString());
     }
@@ -296,5 +296,15 @@ public sealed class FlowTests(ApiFactory factory) : IClassFixture<ApiFactory>
         await NewEdit(id2);
         j = await Json(await _http.PostAsync($"/api/assets/{id2}/national-id/reset", null), HttpStatusCode.Conflict);
         Assert.Equal("EditActive", j.GetProperty("error").GetString());
+    }
+
+    [Fact]
+    public async Task A_real_phone_photo_gives_the_20_digits_after_the_last_hyphen_and_keeps_the_qr_text()
+    {
+        var id = await NewAsset();
+        var up = await Upload(id, Path.Combine(Files, "real-photo-1.jpg"));
+        Assert.Equal("33122239285200200019", up.GetProperty("nationalId").GetString());
+        Assert.Equal("07130011394_2203_222709_2762453_33122239285200200019", up.GetProperty("qrContent").GetString());
+        Assert.Equal(1, up.GetProperty("status").GetInt32());
     }
 }

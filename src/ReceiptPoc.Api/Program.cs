@@ -21,7 +21,7 @@ var rec = builder.Configuration.GetSection(ReceiptOptions.Section).Get<ReceiptOp
 var dataDir = builder.Configuration["DataDir"] is { Length: > 0 } d ? Path.GetFullPath(d, root) : Path.Combine(root, "data", "receipts");
 Directory.CreateDirectory(dataDir);
 
-var stack = ReaderStack.Create(nid, rec, root);
+var stack = ReaderStack.Create(nid, rec);
 builder.Services.AddSingleton(nid);
 builder.Services.AddSingleton(rec);
 builder.Services.AddSingleton(stack);

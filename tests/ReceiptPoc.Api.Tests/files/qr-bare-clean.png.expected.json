@@ -1,0 +1,14 @@
+﻿{
+  "case": "case-01",
+  "variant": "qr-bare/clean-png",
+  "file": "qr-bare-clean.png",
+  "quality": "clean",
+  "expected": {
+    "outcome": "Number",
+    "nationalId": "4324923297632617",
+    "status": "ReadFromQr",
+    "qr": "Exact",
+    "qrContent": "4324923297632617"
+  },
+  "notes": "QR payload shape 'bare'"
+}

@@ -1,0 +1,13 @@
+﻿{
+  "case": "case-07",
+  "variant": "empty-1/clean-png",
+  "file": "empty-1-clean.png",
+  "quality": "clean",
+  "expected": {
+    "outcome": "NoNumber",
+    "status": "NotFoundNoQr",
+    "reason": "NoQrAndNoTextMatch",
+    "qr": "Null"
+  },
+  "notes": "No QR and no national-id line (account, meter, payment numbers only)"
+}

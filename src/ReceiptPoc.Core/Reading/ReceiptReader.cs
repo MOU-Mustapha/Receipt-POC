@@ -14,18 +14,16 @@ public sealed record ReceiptReadResult(
     IReadOnlyList<string> Candidates,
     int PageCount,
     long QrMs,
-    long OcrMs,
     string? Detail = null);
 
 /// <summary>
-/// Runs the pipeline: render → clean up → QR → (only if the QR gave no number) OCR → validate.
+/// Runs the pipeline: render → straighten → clean up → QR → extract the number from the QR text.
 /// An empty number is always better than a wrong one: any doubt ends as "no number" with a reason.
 /// </summary>
 public sealed class ReceiptReader(
     ReceiptOptions options,
     DocumentRenderer renderer,
     QrReader qr,
-    OcrReader ocr,
     NationalIdExtractor extractor)
 {
     /// <summary>Reads with the time limit applied; past it the result is "no number", reason TimedOut.</summary>
@@ -41,7 +39,7 @@ public sealed class ReceiptReader(
         catch (Exception e) when (e is TimeoutException or OperationCanceledException)
         {
             cts.Cancel();
-            return None(ReadReason.TimedOut, null, sw, [], 0, 0, 0, $"Over the {limit.TotalSeconds:0.##} s limit.");
+            return None(ReadReason.TimedOut, null, sw, [], 0, 0, $"Over the {limit.TotalSeconds:0.##} s limit.");
         }
     }
 
@@ -50,7 +48,7 @@ public sealed class ReceiptReader(
         var pages = new List<SKBitmap>();
         var cleaned = new List<SKBitmap>();
         var candidates = new List<string>();
-        long qrMs = 0, ocrMs = 0;
+        long qrMs = 0;
         try
         {
             var kind = ReceiptFileRules.Sniff(bytes);
@@ -89,77 +87,15 @@ public sealed class ReceiptReader(
             foreach (var v in qrValid) candidates.Add("qr: " + v.Number);
 
             if (qrValid.Count > 1)
-                return None(ReadReason.SeveralCandidates, qrTexts.FirstOrDefault(), sw, candidates, pages.Count, qrMs, 0);
+                return None(ReadReason.SeveralCandidates, qrTexts.FirstOrDefault(), sw, candidates, pages.Count, qrMs);
             if (qrValid.Count == 1)
-                return Found(qrValid[0].Number, qrValid[0].Text, NationalIdStatus.ReadFromQr, sw, candidates, pages.Count, qrMs, 0);
+                return Found(qrValid[0].Number, qrValid[0].Text, NationalIdStatus.ReadFromQr, sw, candidates, pages.Count, qrMs);
 
-            // ---- OCR switched off (test): the QR is the only source ----
-            if (!options.OcrEnabled)
-            {
-                var qrOnlyReason = qrTexts.Count > 0 ? ReadReason.QrWithoutNumber
-                    : unreadable ? ReadReason.QrUnreadable
-                    : ReadReason.NoQrAndNoTextMatch;
-                return None(qrOnlyReason, qrTexts.FirstOrDefault(), sw, candidates, pages.Count, qrMs, 0, "OCR is disabled (Receipt:OcrEnabled = false).");
-            }
-
-            // ---- OCR: only when the QR gave no number ----
-            var ocrSw = Stopwatch.StartNew();
-            var textValid = new List<string>();
-            var textInvalid = new List<string>();
-            var unreadableLabelled = 0;
-            var foundOnPages = new List<int>();
-            for (var p = 0; p < cleaned.Count; p++)
-            {
-                ct.ThrowIfCancellationRequested();
-                using var ocrImage = ScaleForOcr(cleaned[p]);
-                var ex = extractor.FromText(ocr.Read(ocrImage, ct));
-                unreadableLabelled += ex.Unreadable;
-                if (ex.Valid.Count > 0) foundOnPages.Add(p);
-                foreach (var n in ex.Valid) if (!textValid.Contains(n)) textValid.Add(n);
-                foreach (var n in ex.Invalid) if (!textInvalid.Contains(n)) textInvalid.Add(n);
-            }
-            ocrMs = ocrSw.ElapsedMilliseconds;
-            foreach (var n in textValid) candidates.Add("text: " + n);
-            foreach (var n in textInvalid) candidates.Add("text-invalid: " + n);
-
-            var qrContent = qrTexts.FirstOrDefault();
-            // A label with no readable value means something is printed that we could not read: a number found
-            // elsewhere may not be the only one, so it is doubtful.
-            if (textValid.Count > 1 || (textValid.Count == 1 && unreadableLabelled > 0))
-            {
-                if (unreadableLabelled > 0) candidates.Add($"text-unreadable-labels: {unreadableLabelled}");
-                return None(ReadReason.SeveralCandidates, qrContent, sw, candidates, pages.Count, qrMs, ocrMs);
-            }
-            if (textValid.Count == 1)
-            {
-                // Without a check digit, one wrong digit still looks like a valid number. So a number read from print
-                // is accepted only when a second read (the same cleaned page at another scale) gives the same number.
-                foreach (var p in foundOnPages)
-                {
-                    ct.ThrowIfCancellationRequested();
-                    using var firstImage = ScaleForOcr(cleaned[p]);
-                    using var secondImage = Resize(firstImage, 1.3);
-                    var again = extractor.FromText(ocr.Read(secondImage, ct));
-                    if (again.Valid.Count != 1 || again.Valid[0] != textValid[0])
-                    {
-                        candidates.Add("second-read: " + (again.Valid.Count == 0 ? "no number" : string.Join(",", again.Valid)));
-                        ocrMs = ocrSw.ElapsedMilliseconds;
-                        return None(ReadReason.TextMatchFailedValidation, qrContent, sw, candidates, pages.Count, qrMs, ocrMs,
-                            "The second read did not confirm the number.");
-                    }
-                }
-                ocrMs = ocrSw.ElapsedMilliseconds;
-                // ASSUMPTION: an unreadable QR counts as "no QR" for the status (3).
-                var status = qrTexts.Count > 0 ? NationalIdStatus.ReadFromTextQrWithoutNumber : NationalIdStatus.ReadFromTextNoQr;
-                return Found(textValid[0], qrContent, status, sw, candidates, pages.Count, qrMs, ocrMs);
-            }
-            if (textInvalid.Count > 0)
-                return None(ReadReason.TextMatchFailedValidation, qrContent, sw, candidates, pages.Count, qrMs, ocrMs);
-
+            // The number comes only from the QR code. No QR number: say why.
             var reason = qrTexts.Count > 0 ? ReadReason.QrWithoutNumber
                 : unreadable ? ReadReason.QrUnreadable
                 : ReadReason.NoQrAndNoTextMatch;
-            return None(reason, qrContent, sw, candidates, pages.Count, qrMs, ocrMs);
+            return None(reason, qrTexts.FirstOrDefault(), sw, candidates, pages.Count, qrMs);
         }
         catch (OperationCanceledException)
         {
@@ -167,7 +103,7 @@ public sealed class ReceiptReader(
         }
         catch (Exception e)
         {
-            return None(ReadReason.ReadError, null, sw, candidates, pages.Count, qrMs, ocrMs, e.GetType().Name + ": " + e.Message);
+            return None(ReadReason.ReadError, null, sw, candidates, pages.Count, qrMs, e.GetType().Name + ": " + e.Message);
         }
         finally
         {
@@ -176,22 +112,11 @@ public sealed class ReceiptReader(
         }
     }
 
-    /// <summary>Tesseract reads best near 300 DPI: small pages (low-resolution scans, phone photos) are scaled up to about 3300 px on the long side.</summary>
-    private static SKBitmap ScaleForOcr(SKBitmap src)
-    {
-        var longSide = Math.Max(src.Width, src.Height);
-        return longSide >= 2800 ? src.Copy() : Resize(src, Math.Min(3300.0 / longSide, 3.0));
-    }
-
-    private static SKBitmap Resize(SKBitmap src, double factor) =>
-        src.Resize(new SKImageInfo((int)(src.Width * factor), (int)(src.Height * factor), src.ColorType, src.AlphaType),
-            new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
-
     private static ReceiptReadResult Found(string number, string? qrContent, NationalIdStatus status, Stopwatch sw,
-        List<string> candidates, int pageCount, long qrMs, long ocrMs) =>
-        new(qrContent, number, status, ReadReason.None, sw.ElapsedMilliseconds, candidates, pageCount, qrMs, ocrMs);
+        List<string> candidates, int pageCount, long qrMs) =>
+        new(qrContent, number, status, ReadReason.None, sw.ElapsedMilliseconds, candidates, pageCount, qrMs);
 
     private static ReceiptReadResult None(ReadReason reason, string? qrContent, Stopwatch sw,
-        IReadOnlyList<string> candidates, int pageCount, long qrMs, long ocrMs, string? detail = null) =>
-        new(qrContent, null, reason.ToStatus(), reason, sw.ElapsedMilliseconds, candidates, pageCount, qrMs, ocrMs, detail);
+        IReadOnlyList<string> candidates, int pageCount, long qrMs, string? detail = null) =>
+        new(qrContent, null, reason.ToStatus(), reason, sw.ElapsedMilliseconds, candidates, pageCount, qrMs, detail);
 }

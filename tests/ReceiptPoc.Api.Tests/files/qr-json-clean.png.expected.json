@@ -1,0 +1,14 @@
+﻿{
+  "case": "case-01",
+  "variant": "qr-json/clean-png",
+  "file": "qr-json-clean.png",
+  "quality": "clean",
+  "expected": {
+    "outcome": "Number",
+    "nationalId": "7580764648102658",
+    "status": "ReadFromQr",
+    "qr": "Exact",
+    "qrContent": "{\"acc\":\"360125120448\",\"nid\":\"7580764648102658\",\"amt\":261.65}"
+  },
+  "notes": "QR payload shape 'json'"
+}

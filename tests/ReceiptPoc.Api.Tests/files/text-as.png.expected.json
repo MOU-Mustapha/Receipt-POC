@@ -1,0 +1,12 @@
+﻿{
+  "case": "case-15",
+  "variant": "text-as-png",
+  "file": "text-as.png",
+  "quality": "clean",
+  "expected": {
+    "outcome": "Refused",
+    "qr": "Any",
+    "refusal": "UnsupportedType"
+  },
+  "notes": "Plain text with a .png extension (signature check)"
+}

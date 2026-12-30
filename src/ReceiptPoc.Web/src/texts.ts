@@ -1,8 +1,8 @@
 /** Plain-words reasons shown under the two fields when no number was found. */
 export function reasonText(reason: string | null): string {
   switch (reason) {
-    case 'QrWithoutNumber': return 'قُرئ رمز QR لكنه لا يحتوي على الرقم، ولم يُعثر على الرقم في النص المطبوع.'
-    case 'NoQrAndNoTextMatch': return 'لم يُعثر على رمز QR ولا على الرقم في النص المطبوع.'
+    case 'QrWithoutNumber': return 'قُرئ رمز QR لكنه لا يحتوي على الرقم المطلوب.'
+    case 'NoQrAndNoTextMatch': return 'لم يُعثر على رمز QR في الملف.'
     case 'QrUnreadable': return 'يوجد رمز QR في الإيصال لكن تعذرت قراءته.'
     case 'TextMatchFailedValidation': return 'وُجد رقم مطبوع لكنه لا يطابق الصيغة المطلوبة، فلم يُؤخذ.'
     case 'SeveralCandidates': return 'وُجدت عدة أرقام محتملة ولا يمكن تحديد الصحيح منها، فلم يُؤخذ أي رقم.'
@@ -15,6 +15,7 @@ export function reasonText(reason: string | null): string {
 export const STATUS_AR: Record<number, string> = {
   0: 'لم تتم المحاولة',
   1: 'مقروء من رمز QR',
+  // 2-3 were numbers read from printed text (OCR), which this POC no longer does (reference only)
   2: 'مقروء من النص المطبوع (QR بدون رقم)',
   3: 'مقروء من النص المطبوع (بدون QR)',
   4: 'غير موجود (QR بدون رقم)',
