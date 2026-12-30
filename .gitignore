@@ -10,5 +10,5 @@ node_modules/
 *.user
 
 # runtime data (uploaded receipts) and reports from local runs
-data/
-reports/
+/data/
+/reports/
