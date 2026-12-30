@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ReceiptPoc.Api/ReceiptPoc.Api.csproj" />
+    <Project Path="src/ReceiptPoc.Core/ReceiptPoc.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ReceiptPoc.Api.Tests/ReceiptPoc.Api.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/ReceiptPoc.Runner/ReceiptPoc.Runner.csproj" />
+    <Project Path="tools/ReceiptPoc.SampleGen/ReceiptPoc.SampleGen.csproj" />
+  </Folder>
+</Solution>

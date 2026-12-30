@@ -1,0 +1,17 @@
+# build output
+bin/
+obj/
+dist/
+node_modules/
+
+# IDE / local
+.vs/
+.vscode/
+*.user
+
+# runtime data (uploaded receipts) and reports from local runs
+data/
+reports/
+
+# generated sample receipts (73 MB): rebuild with tools/ReceiptPoc.SampleGen
+samples/generated/
