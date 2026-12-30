@@ -10,7 +10,7 @@
     "MaxPdfPages": 2,
     "MaxPixels": 40000000,
     "MaxSizeBytes": 5242880,
-    "Extensions": [ ".pdf", ".jpg", ".jpeg", ".png" ],
+    "Extensions": [ ".pdf", ".jpg", ".jpeg", ".jfif", ".png" ],
     "RenderDpi": 300,
     "MaxLongSidePx": 3600
   }

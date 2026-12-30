@@ -33,7 +33,7 @@ public sealed class ReceiptFileRules(ReceiptOptions o)
 
         var ext = Path.GetExtension(fileName).ToLowerInvariant();
         var kind = Sniff(bytes);
-        var extKind = ext switch { ".pdf" => FileKind.Pdf, ".jpg" or ".jpeg" => FileKind.Jpeg, ".png" => FileKind.Png, _ => FileKind.Unknown };
+        var extKind = ext switch { ".pdf" => FileKind.Pdf, ".jpg" or ".jpeg" or ".jfif" => FileKind.Jpeg, ".png" => FileKind.Png, _ => FileKind.Unknown };
         if (!o.Extensions.Contains(ext, StringComparer.OrdinalIgnoreCase) || kind == FileKind.Unknown || kind != extKind)
             return Refuse(FileRefusal.UnsupportedType, $"Extension '{ext}' and content ({kind}) must both be one of {string.Join(", ", o.Extensions)} and agree.");
 

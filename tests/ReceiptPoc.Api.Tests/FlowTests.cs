@@ -327,4 +327,28 @@ public sealed class FlowTests(ApiFactory factory) : IClassFixture<ApiFactory>
         }
         finally { File.Delete(path); }
     }
+
+    [Fact]
+    public async Task A_jfif_file_is_accepted_like_a_jpeg_but_a_png_renamed_to_jfif_is_refused()
+    {
+        var writer = new ZXing.SkiaSharp.BarcodeWriter
+        {
+            Format = ZXing.BarcodeFormat.QR_CODE,
+            Options = new ZXing.Common.EncodingOptions { Width = 400, Height = 400, Margin = 4 },
+        };
+        using var bmp = writer.Write("0123456-1234567890-123456789012345-12345678901234567890");
+        using var img = SkiaSharp.SKImage.FromBitmap(bmp);
+        var jfif = Path.Combine(Path.GetTempPath(), $"qr-{Guid.NewGuid():N}.jfif");
+        var fake = Path.Combine(Path.GetTempPath(), $"qr-{Guid.NewGuid():N}.jfif");
+        await File.WriteAllBytesAsync(jfif, img.Encode(SkiaSharp.SKEncodedImageFormat.Jpeg, 95).ToArray());
+        await File.WriteAllBytesAsync(fake, img.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100).ToArray());   // PNG content, .jfif name
+        try
+        {
+            var up = await Upload(await NewAsset(), jfif);
+            Assert.Equal("12345678901234567890", up.GetProperty("nationalId").GetString());
+            var j = await Json(await UploadRaw(await NewAsset(), fake), HttpStatusCode.UnprocessableEntity);
+            Assert.Equal("UnsupportedType", j.GetProperty("refusal").GetString());
+        }
+        finally { File.Delete(jfif); File.Delete(fake); }
+    }
 }
