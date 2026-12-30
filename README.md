@@ -8,7 +8,7 @@ Reads the property's national real estate number («الرقم القومي ال
 | `src/ReceiptPoc.Core` | The reading library: file rules, render, page detection, clean-up, QR reader, number extraction. **This is the part to move into the asset service.** |
 | `src/ReceiptPoc.Api` | ASP.NET Core API, SQL Server (EF Core). Also serves the built web app. |
 | `src/ReceiptPoc.Web` | React app (Vite, TypeScript), right-to-left Arabic |
-| `tests/ReceiptPoc.Api.Tests` | API tests, with a few test files in `files/` (one is a real phone photo of a test bill) |
+| `tests/ReceiptPoc.Api.Tests` | API tests, with a few test files in `files/` |
 | `config/reader.json` | Number rules and file limits (all assumptions, see `docs/assumptions.md`) |
 | `docs/` | `reading-pipeline.md` (how the reader works), `assumptions.md` |
 

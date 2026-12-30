@@ -298,13 +298,33 @@ public sealed class FlowTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal("EditActive", j.GetProperty("error").GetString());
     }
 
-    [Fact]
-    public async Task A_real_phone_photo_gives_the_20_digits_after_the_last_hyphen_and_keeps_the_qr_text()
+    // A made-up value in the real shape: flat groups joined by "-" or "_", the number (20 digits) last.
+    [Theory]
+    [InlineData("0123456-1234567890-123456789012345-12345678901234567890", "12345678901234567890")]
+    [InlineData("0123456789_2203_222709_2762453_98765432109876543210", "98765432109876543210")]
+    [InlineData("0123456-1234567890-123456789012345-1234567890123456789", null)]   // 19 digits: not a number
+    public async Task A_flat_qr_gives_the_20_digits_after_the_last_separator_and_keeps_the_qr_text(string qrText, string? expected)
     {
-        var id = await NewAsset();
-        var up = await Upload(id, Path.Combine(Files, "real-photo-1.jpg"));
-        Assert.Equal("33122239285200200019", up.GetProperty("nationalId").GetString());
-        Assert.Equal("07130011394_2203_222709_2762453_33122239285200200019", up.GetProperty("qrContent").GetString());
-        Assert.Equal(1, up.GetProperty("status").GetInt32());
+        var writer = new ZXing.SkiaSharp.BarcodeWriter
+        {
+            Format = ZXing.BarcodeFormat.QR_CODE,
+            Options = new ZXing.Common.EncodingOptions { Width = 400, Height = 400, Margin = 4 },
+        };
+        using var bmp = writer.Write(qrText);
+        using var data = SkiaSharp.SKImage.FromBitmap(bmp).Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+        var path = Path.Combine(Path.GetTempPath(), $"qr-{Guid.NewGuid():N}.png");
+        await File.WriteAllBytesAsync(path, data.ToArray());
+        try
+        {
+            var up = await Upload(await NewAsset(), path);
+            Assert.Equal(qrText, up.GetProperty("qrContent").GetString());
+            if (expected is null) Assert.Equal(JsonValueKind.Null, up.GetProperty("nationalId").ValueKind);
+            else
+            {
+                Assert.Equal(expected, up.GetProperty("nationalId").GetString());
+                Assert.Equal(1, up.GetProperty("status").GetInt32());
+            }
+        }
+        finally { File.Delete(path); }
     }
 }

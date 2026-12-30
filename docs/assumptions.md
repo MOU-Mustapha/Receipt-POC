@@ -26,4 +26,4 @@ Nothing here is the official rule. Each item is configuration that must be revis
 ## POC scope
 - No users, login or permissions; one kind of edit; no cleanup job for unconsumed files. There is no external lookup: an empty number stays empty.
 - Database: SQL Server (MSSQLSERVER, Windows authentication).
-- The test files in `tests/ReceiptPoc.Api.Tests/files` are a few generated images plus one real phone photo of a test bill (`real-photo-1.jpg`).
+- The test files in `tests/ReceiptPoc.Api.Tests/files` are a few generated images.
