@@ -9,8 +9,7 @@ Nothing here is the official rule. Each item is configuration that must be revis
 
 ## National id (configuration `NationalId:*`)
 - **`QrLastSegmentDigits: 20`:** the part after the last `-` or `_` is the number when it is exactly 20 digits. Decided with the user from two real receipts. 0 turns the rule off.
-- **`ValidateQrFormat: false`:** the pattern and check rule are skipped for QR numbers (a test setting). The pattern `^\d{16}$` is a placeholder and does not fit 20 digits: change it before turning validation back on.
-- **Check rule** `None`: no check digit is tested until the official rule is known.
+- **No pattern or check-digit test.** The 20-digit rule is the only format check. When an official format or check rule exists, add a validator back.
 - **QR keys** (e.g. `nid`): guessed formats for QR codes that carry JSON, a URL or key=value text. Not seen on real receipts yet.
 - A QR whose whole text is digits (with spaces or dashes in groups) is taken as the number, except flat values with long groups, which would join into one wrong number.
 - Several different valid candidates in the QR text give no number (SeveralCandidates). The same number twice counts once.

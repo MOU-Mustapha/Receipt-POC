@@ -1,10 +1,7 @@
 {
   "NationalId": {
-    "_assumption": "Every value in this section is a placeholder. The official format and check rule are not published yet.",
-    "Pattern": "^\\d{16}$",
+    "_assumption": "Placeholders until the official format is published. There is no pattern or check-digit test: the number is the last QR segment with exactly QrLastSegmentDigits digits.",
     "QrKeys": [ "nid", "national_id", "real_estate_id", "realestateid", "property_id" ],
-    "CheckRule": "None",
-    "ValidateQrFormat": false,
     "QrLastSegmentDigits": 20,
     "MinCandidateDigits": 8
   },

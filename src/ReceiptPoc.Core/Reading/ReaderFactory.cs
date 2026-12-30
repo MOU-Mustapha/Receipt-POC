@@ -12,8 +12,7 @@ public sealed class ReaderStack
 
     public static ReaderStack Create(NationalIdOptions nid, ReceiptOptions receipt)
     {
-        var validator = new NationalIdValidator(nid);
-        var extractor = new NationalIdExtractor(nid, validator);
+        var extractor = new NationalIdExtractor(nid);
         var reader = new ReceiptReader(receipt, new DocumentRenderer(receipt), new QrReader(), extractor);
         return new ReaderStack { NationalId = nid, Receipt = receipt, Rules = new ReceiptFileRules(receipt), Reader = reader };
     }

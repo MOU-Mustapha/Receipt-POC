@@ -24,7 +24,6 @@ An empty number is better than a wrong one: any doubt ends as "no number" with a
 | `ImageCleanup` | `Clean`: lighting flattening, contrast stretch, deskew. Helpers `ToGray`, `FromGray`. |
 | `QrReader` | `Read`: the passes below. Returns the QR texts and whether a code was seen but could not be decoded. |
 | `NationalIdExtractor` | `FromQr`: the number from the QR text (rules below). |
-| `NationalIdValidator` | `IsValid`: pattern and check rule from config. |
 | `TextNormalizer` | `Digits`: Arabic-Indic and Persian digits to 0-9. |
 | `ReaderFactory` | `ReaderStack.Create` wires the classes; `RepoRoot.Find` locates the repo (replace with normal configuration paths in the real service). |
 
@@ -42,4 +41,4 @@ Each pass runs only if the previous ones found nothing; it stops as soon as a va
 2. The part after the last `-` or `_` is the number when it is exactly `QrLastSegmentDigits` (20) digits.
 3. JSON: the value of a configured key (`QrKeys`).
 4. URL query or `key=value` list with a configured key.
-Valid candidates pass `NationalIdValidator` (skipped while `ValidateQrFormat` is false). Several different valid candidates give no number.
+There is no pattern or check-digit test. Several different candidates give no number.

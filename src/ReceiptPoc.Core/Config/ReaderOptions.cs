@@ -8,14 +8,8 @@ public sealed class NationalIdOptions
 {
     public const string Section = "NationalId";
 
-    /// <summary>ASSUMPTION: regex the digits-only number must match. Placeholder, not the official format.</summary>
-    public string Pattern { get; set; } = @"^\d{16}$";
     /// <summary>ASSUMPTION: keys that hold the number inside QR content (URL query, key=value, JSON).</summary>
     public List<string> QrKeys { get; set; } = new();
-    /// <summary>"None" until the spec is known. "Luhn" exists only as a switchable placeholder.</summary>
-    public string CheckRule { get; set; } = "None";
-    /// <summary>TEST SWITCH: false skips the pattern and check rule for numbers taken from a QR code (printed text is always validated).</summary>
-    public bool ValidateQrFormat { get; set; } = true;
     /// <summary>Real QR codes are flat, separator-joined values (a-b-c-NUMBER). When &gt; 0, the part after the last
     /// "-" or "_" is the number if it is exactly this many digits. 0 turns the rule off.</summary>
     public int QrLastSegmentDigits { get; set; } = 0;

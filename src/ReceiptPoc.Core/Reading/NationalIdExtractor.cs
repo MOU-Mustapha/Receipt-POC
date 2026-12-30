@@ -4,27 +4,25 @@ using ReceiptPoc.Core.Config;
 
 namespace ReceiptPoc.Core.Reading;
 
-/// <summary>Candidates found in the QR text. Valid = passed the validator; Invalid = a keyed value that did not.</summary>
-public sealed record Extraction(IReadOnlyList<string> Valid, IReadOnlyList<string> Invalid)
+/// <summary>The numbers found in the QR text (digits only, no format check: the 20-digit rule is the format).</summary>
+public sealed record Extraction(IReadOnlyList<string> Valid)
 {
-    public static readonly Extraction Empty = new([], []);
+    public static readonly Extraction Empty = new([]);
 }
 
 /// <summary>
 /// Finds the candidate number in QR text. Real QR codes are flat values joined by "-" or "_" (a-b-c-NUMBER); the others are kept
 /// for the formats a QR can carry: the whole text, JSON or a URL query or key=value list with a configured key.
-/// It never takes a number that is not in one of these places.
+/// It never takes a number that is not in one of these places. There is no pattern or check-digit test.
 /// </summary>
 public sealed class NationalIdExtractor
 {
     private readonly NationalIdOptions _o;
-    private readonly NationalIdValidator _validator;
     private readonly HashSet<string> _keys;
 
-    public NationalIdExtractor(NationalIdOptions o, NationalIdValidator validator)
+    public NationalIdExtractor(NationalIdOptions o)
     {
         _o = o;
-        _validator = validator;
         _keys = new HashSet<string>(o.QrKeys.Select(k => k.Trim()), StringComparer.OrdinalIgnoreCase);
     }
 
@@ -33,13 +31,11 @@ public sealed class NationalIdExtractor
     public Extraction FromQr(string qrText)
     {
         var valid = new List<string>();
-        var invalid = new List<string>();
         void Add(string digitsOrRaw)
         {
             var d = DigitsOnly(digitsOrRaw);
             if (d.Length < _o.MinCandidateDigits) return;
-            if (!_o.ValidateQrFormat || _validator.IsValid(d)) { if (!valid.Contains(d)) valid.Add(d); }
-            else if (!invalid.Contains(d)) invalid.Add(d);
+            if (!valid.Contains(d)) valid.Add(d);
         }
 
         var text = TextNormalizer.Digits(qrText).Trim();
@@ -73,7 +69,7 @@ public sealed class NationalIdExtractor
         foreach (var part in Regex.Split(text, @"[;&|\r\n]+"))
             KeyValue(part, Add);
 
-        return new Extraction(valid, invalid.Where(i => !valid.Contains(i)).ToList());
+        return new Extraction(valid);
     }
 
     private void KeyValue(string pair, Action<string> add)

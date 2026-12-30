@@ -27,7 +27,6 @@ builder.Services.AddSingleton(rec);
 builder.Services.AddSingleton(stack);
 builder.Services.AddSingleton(stack.Reader);
 builder.Services.AddSingleton(stack.Rules);
-builder.Services.AddSingleton(new NationalIdValidator(nid));
 builder.Services.AddDbContext<PocDb>(o => o.UseSqlServer(builder.Configuration.GetConnectionString("Db")));
 builder.Services.AddScoped<ReceiptService>();
 builder.Services.Configure<JsonOptions>(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
